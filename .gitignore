@@ -6,7 +6,6 @@
 /config/secrets/prod/prod.decrypt.private.php
 /public/bundles/
 /var/
-/vendor/
 /.idea/
 ###< symfony/framework-bundle ###
 
@@ -21,6 +20,5 @@
 ###< symfony/phpunit-bridge ###
 
 ###> symfony/asset-mapper ###
-/public/assets/
-/assets/vendor/
+
 ###< symfony/asset-mapper ###

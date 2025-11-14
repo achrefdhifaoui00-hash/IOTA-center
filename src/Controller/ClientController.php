@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Client;
+use App\Entity\FormationAssurer;
 use App\Form\ClientType;
 use App\Repository\ClientRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -89,13 +90,17 @@ class ClientController extends AbstractController
 //        ]);
 //    }
 //
-//    #[Route('/{id}', name: 'app_client_show', methods: ['GET'])]
-//    public function show(Client $client): Response
-//    {
-//        return $this->render('client/show.html.twig', [
-//            'client' => $client,
-//        ]);
-//    }
+    #[Route('/{id}', name: 'app_client_show', methods: ['GET'])]
+    public function show(Client $client, EntityManagerInterface $entityManager): Response
+    {
+        $formations = $entityManager->getRepository(FormationAssurer::class)->findBy(['Client' => $client]);
+        $factures = $client->getFactures();
+        return $this->render('client/show.html.twig', [
+            'client' => $client,
+            'formation_assurers' => $formations,
+            'factures'=>$factures
+        ]);
+    }
 
     #[Route('/{id}/edit', name: 'app_client_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Client $client, EntityManagerInterface $entityManager, SluggerInterface $slugger): Response
@@ -142,6 +147,15 @@ class ClientController extends AbstractController
     #[Route('/{id}', name: 'app_client_delete')]
     public function delete(Request $request, Client $client, EntityManagerInterface $entityManager,ManagerRegistry $doctrine): Response
     {
+        $nomFichierJoint = $client->getImage();
+
+        // Si un fichier joint est associé à la facture, supprimer le fichier du répertoire de stockage
+        if ($nomFichierJoint) {
+            $cheminFichierJoint = $this->getParameter('client_directory') . 'ClientController.php/' .$nomFichierJoint;
+            if (file_exists($cheminFichierJoint)) {
+                unlink($cheminFichierJoint);
+            }
+        }
         $manager = $doctrine->getManager();
         $manager->remove($client);
         $manager->flush();
