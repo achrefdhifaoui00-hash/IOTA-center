@@ -26,7 +26,7 @@ class LigneNoteHonoraireType extends AbstractType
                 'attr' => ['class' => 'form-control'],
 
                 'label_attr' => ['class' => 'form-label'],
-                'placeholder' => 'Choose a formation', // Add a placeholder
+                'placeholder' => 'Choisir une formation', // Add a placeholder
                 'required' => false,
 
             ])
@@ -39,7 +39,8 @@ class LigneNoteHonoraireType extends AbstractType
                 'attr' => ['class' => 'form-control'],
                 'label' => 'PU',
                 'label_attr' => ['class' => 'form-label'],
-            ])->add('unite', EntityType::class, [
+            ])
+            ->add('unite', EntityType::class, [
                 'class' => Unite::class,
                 'choice_label' => 'titre',
                 'attr' => ['class' => 'form-control'],

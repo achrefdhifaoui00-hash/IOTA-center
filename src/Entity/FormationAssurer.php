@@ -11,6 +11,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(repositoryClass: FormationAssurerRepository::class)]
 class FormationAssurer
 {
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -22,8 +23,6 @@ class FormationAssurer
     #[ORM\Column]
     private ?int $quantite = null;
 
-    #[ORM\Column(name: "prixUnitaire")]
-    private ?float $prixUnitaire = null;
 
     #[ORM\ManyToOne(inversedBy: 'formationAssurer')]
     #[ORM\JoinColumn(nullable: false)]
@@ -40,9 +39,12 @@ class FormationAssurer
     #[ORM\ManyToOne(inversedBy: 'formationAssurers')]
     private ?Client $Client = null;
 
-
-
-
+    #[ORM\Column]
+    private ?float $puFormation = null;
+    #[ORM\OneToOne(mappedBy: 'designation', cascade: ['persist', 'remove'])]
+    private ?LigneNoteHonoraire $ligneNoteHonoraire = null;
+    #[ORM\OneToOne(mappedBy: 'designation', cascade: ['persist', 'remove'])]
+    private ?LigneFacture $lignefacture = null;
 
     public function getId(): ?int
     {
@@ -75,17 +77,6 @@ class FormationAssurer
         return $this;
     }
 
-    public function getPrixUnitaire(): ?float
-    {
-        return $this->prixUnitaire;
-    }
-
-    public function setPrixUnitaire(float $prixUnitaire): static
-    {
-        $this->$prixUnitaire = $prixUnitaire;
-
-        return $this;
-    }
 
     public function getFormation(): ?Formation
     {
@@ -111,7 +102,38 @@ class FormationAssurer
         return $this;
     }
 
+    public function getLigneNoteHonoraire(): ?LigneNoteHonoraire
+    {
+        return $this->ligneNoteHonoraire;
+    }
 
+    public function setLigneNoteHonoraire(?LigneNoteHonoraire $ligneNoteHonoraire): static
+    {
+        // set the owning side of the relation if necessary
+        if ($ligneNoteHonoraire->getDesignation() !== $this) {
+            $ligneNoteHonoraire->setDesignation($this);
+        }
+
+        $this->ligneNoteHonoraire = $ligneNoteHonoraire;
+
+        return $this;
+    }
+    public function getLigneFacture(): ?LigneFacture
+    {
+        return $this->lignefacture;
+    }
+
+    public function setLigneFacture(?LigneFacture $lignefacture): static
+    {
+        // set the owning side of the relation if necessary
+        if ($lignefacture->getDesignation() !== $this) {
+            $lignefacture->setDesignation($this);
+        }
+
+        $this->lignefacture = $lignefacture;
+
+        return $this;
+    }
 
 
 
@@ -122,7 +144,7 @@ class FormationAssurer
     {
         $dateString = $this->dateDebut ? $this->dateDebut->format('Y-m-d') : 'No Date';
 
-        return $this->formation->getTitre() . ' (' . $dateString . ')';
+        return $this->getClient() . ' - ' . $this->formation->getTitre() . ' (' . $dateString . ')';
     }
 
 
@@ -149,6 +171,20 @@ class FormationAssurer
 
         return $this;
     }
+
+    public function getPuFormation(): ?float
+    {
+        return $this->puFormation;
+    }
+
+    public function setPuFormation(float $puFormation): static
+    {
+        $this->puFormation = $puFormation;
+
+        return $this;
+    }
+
+
 
 
 
